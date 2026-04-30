@@ -1,7 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { useTheme } from "next-themes";
+import { useState } from "react";
 
 interface AuditResult {
   url_analisada: string;
@@ -11,6 +10,11 @@ interface AuditResult {
     texto_h1: string | null;
     total_botoes: number;
     pixel_meta_ativo: boolean;
+    pixel_tiktok_ativo: boolean;
+    pixel_twitter_ativo: boolean;
+    google_tags_ativo: boolean;
+    whatsapp_ativo: boolean;
+    mobile_otimizado: boolean;
   };
   recomendacoes: string[];
 }
@@ -20,16 +24,6 @@ export default function Home() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<AuditResult | null>(null);
   const [error, setError] = useState("");
-  
-  const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    // Desabilitamos o alerta nesta linha pois essa renderização extra 
-    // é tecnicamente obrigatória para o next-themes funcionar sem quebrar o layout
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setMounted(true);
-  }, []);
 
   const handleAudit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,20 +57,8 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen p-8 flex flex-col items-center relative text-gray-900 dark:text-gray-100">
+    <main className="min-h-screen p-8 flex flex-col items-center">
       
-      {/* Botão de Toggle Dark Mode */}
-      {mounted && (
-        <button
-          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-          className="absolute top-6 right-6 p-3 rounded-full bg-white dark:bg-gray-800 text-gray-800 dark:text-yellow-400 border border-gray-200 dark:border-gray-700 hover:bg-gray-100 dark:hover:bg-gray-700 transition shadow-sm"
-          title="Alternar Tema"
-        >
-          {theme === "dark" ? "☀️" : "🌙"}
-        </button>
-      )}
-
-      {/* Cabeçalho */}
       <div className="max-w-3xl w-full text-center mt-12 mb-10">
         <h1 className="text-4xl font-bold tracking-tight mb-4 text-gray-900 dark:text-white">
           Auditor de Landing Pages
@@ -86,7 +68,6 @@ export default function Home() {
         </p>
       </div>
 
-      {/* Formulário */}
       <form onSubmit={handleAudit} className="max-w-2xl w-full flex gap-3 mb-12">
         <input
           type="url"
@@ -105,20 +86,12 @@ export default function Home() {
         </button>
       </form>
 
-      <div className="mb-12">
-        <a href="/simulador" className="text-blue-600 dark:text-blue-400 font-medium hover:underline flex items-center gap-2">
-          📊 Acessar o Simulador de ROI e Campanhas &rarr;
-        </a>
-      </div>
-
-      {/* Exibição de Erro */}
       {error && (
         <div className="max-w-2xl w-full bg-red-50 dark:bg-red-900/30 border-l-4 border-red-500 p-4 mb-8 rounded-md">
           <p className="text-red-700 dark:text-red-400">{error}</p>
         </div>
       )}
 
-      {/* Resultados da Auditoria */}
       {result && (
         <div className="max-w-2xl w-full bg-white dark:bg-gray-900 rounded-xl shadow-md overflow-hidden border border-gray-100 dark:border-gray-800 transition-colors">
           <div className="p-6 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center bg-gray-50 dark:bg-gray-800/50">
@@ -126,25 +99,46 @@ export default function Home() {
               <p className="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wider font-semibold">Nota de Conversão</p>
               <p className="text-xs text-gray-400 dark:text-gray-500 mt-1 truncate max-w-xs">{result.url_analisada}</p>
             </div>
-            <div className={`text-4xl font-black ${result.score_final > 70 ? 'text-green-500 dark:text-green-400' : 'text-orange-500 dark:text-orange-400'}`}>
+            <div className={`text-4xl font-black ${result.score_final > 70 ? 'text-green-500 dark:text-green-400' : result.score_final > 40 ? 'text-orange-500 dark:text-orange-400' : 'text-red-500 dark:text-red-400'}`}>
               {result.score_final}/100
             </div>
           </div>
 
           <div className="p-6">
             <h3 className="font-bold text-gray-800 dark:text-gray-100 mb-4 text-lg">Métricas Detectadas</h3>
-            <ul className="space-y-3 mb-8">
+            
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
               <li className="flex items-center gap-2">
                 {result.metricas.possui_h1 ? "✅" : "❌"} 
-                <span className="text-gray-700 dark:text-gray-300">Tag H1 (Título Principal): {result.metricas.possui_h1 ? "Encontrada" : "Ausente"}</span>
+                <span className="text-gray-700 dark:text-gray-300 text-sm">Tag H1 (Título)</span>
               </li>
               <li className="flex items-center gap-2">
                 {result.metricas.total_botoes > 0 ? "✅" : "❌"} 
-                <span className="text-gray-700 dark:text-gray-300">Call to Action (Botões): {result.metricas.total_botoes} encontrados</span>
+                <span className="text-gray-700 dark:text-gray-300 text-sm">CTAs: {result.metricas.total_botoes} encontrados</span>
+              </li>
+              <li className="flex items-center gap-2">
+                {result.metricas.mobile_otimizado ? "✅" : "❌"} 
+                <span className="text-gray-700 dark:text-gray-300 text-sm">Otimização Mobile</span>
+              </li>
+              <li className="flex items-center gap-2">
+                {result.metricas.whatsapp_ativo ? "✅" : "❌"} 
+                <span className="text-gray-700 dark:text-gray-300 text-sm">Botão de WhatsApp</span>
+              </li>
+              <li className="flex items-center gap-2">
+                {result.metricas.google_tags_ativo ? "✅" : "❌"} 
+                <span className="text-gray-700 dark:text-gray-300 text-sm">Google Analytics / GTM</span>
               </li>
               <li className="flex items-center gap-2">
                 {result.metricas.pixel_meta_ativo ? "✅" : "❌"} 
-                <span className="text-gray-700 dark:text-gray-300">Pixel da Meta: {result.metricas.pixel_meta_ativo ? "Ativo" : "Não detectado"}</span>
+                <span className="text-gray-700 dark:text-gray-300 text-sm">Meta Pixel (FB/IG)</span>
+              </li>
+              <li className="flex items-center gap-2">
+                {result.metricas.pixel_tiktok_ativo ? "✅" : "❌"} 
+                <span className="text-gray-700 dark:text-gray-300 text-sm">TikTok Pixel</span>
+              </li>
+              <li className="flex items-center gap-2">
+                {result.metricas.pixel_twitter_ativo ? "✅" : "❌"} 
+                <span className="text-gray-700 dark:text-gray-300 text-sm">X (Twitter) Pixel</span>
               </li>
             </ul>
 
