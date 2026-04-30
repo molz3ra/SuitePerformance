@@ -1,4 +1,5 @@
 🚀 Suite Performance
+
 Suite Performance é uma plataforma SaaS moderna desenvolvida para ajudar gestores de tráfego pago a auditar Landing Pages e projetar resultados financeiros (ROI/CPA) de forma rápida, visual e técnica.
 
 A ferramenta une o desenvolvimento Full-stack com inteligência de marketing para garantir que o investimento em anúncios não seja desperdiçado em páginas sem estrutura de conversão.
